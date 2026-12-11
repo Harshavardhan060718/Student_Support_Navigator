@@ -9,39 +9,55 @@ import { Link } from 'react-router-dom'
 import RecentRequestsSection from '../components/RecentRequestsSection.jsx'
 import SummaryCard from '../components/SummaryCard.jsx'
 import { useAuth } from '../context/useAuth.js'
-import { INITIAL_SUPPORT_REQUESTS } from '../data/mockData.js'
+import { useRequests } from '../context/useRequests.js'
 
 export default function DashboardPage() {
   const { user } = useAuth()
+  const { requests } = useRequests()
   const firstName = user?.name?.split(' ')[0] || 'Student'
 
-  const totalCount = INITIAL_SUPPORT_REQUESTS.length
-  const awaitingCount = INITIAL_SUPPORT_REQUESTS.filter(
+  const totalCount = requests.length
+  const awaitingCount = requests.filter(
     (r) => r.status === 'Pending',
   ).length
-  const inProgressCount = INITIAL_SUPPORT_REQUESTS.filter(
+  const inProgressCount = requests.filter(
     (r) => r.status === 'In Progress',
   ).length
   const pendingCount = awaitingCount + inProgressCount
-  const resolvedCount = INITIAL_SUPPORT_REQUESTS.filter(
+  const resolvedCount = requests.filter(
     (r) => r.status === 'Resolved',
   ).length
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8">
-        <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-indigo-50 blur-2xl" />
+      {/* Glass Welcome Banner */}
+      <section className="glass-panel relative overflow-hidden rounded-3xl p-6 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/60 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-64 rounded-full bg-cyan-500/10 blur-3xl"
+        />
+
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-600/15">
-              <Sparkles className="h-3.5 w-3.5" />
+            <div className="glass-subtle inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold text-cyan-200">
+              <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
               <span>Student Support Navigator</span>
             </div>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Welcome back, {firstName}
+            <h2 className="mt-3.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Welcome back,{' '}
+              <span className="bg-gradient-to-r from-white via-cyan-100 to-indigo-200 bg-clip-text text-transparent">
+                {firstName}
+              </span>
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
               Your centralized university portal to submit academic, financial,
               housing, and campus IT support requests—and track every update
               from submission to resolution.
@@ -51,7 +67,7 @@ export default function DashboardPage() {
           <div className="flex shrink-0 flex-wrap items-center gap-3">
             <Link
               to="/requests/new"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-indigo-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:scale-[0.99]"
+              className="glass-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
             >
               <PlusCircle className="h-4.5 w-4.5" />
               <span>Create Support Request</span>
@@ -88,7 +104,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Recent Requests */}
-      <RecentRequestsSection requests={INITIAL_SUPPORT_REQUESTS} />
+      <RecentRequestsSection requests={requests.slice(0, 6)} />
     </div>
   )
 }

@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/*
+  Staff Portal design tokens.
+  Palette: warm ivory / forest green / charcoal / terracotta / sage / muted grey.
+  The extra tones (clay, honey, olive and the "-dark" variants) are darker or
+  warmer companions used only for badge text so small type stays readable.
+*/
+@theme {
+  --color-ivory: #f5f1e8;
+  --color-forest: #244b3c;
+  --color-forest-dark: #1a3a2d;
+  --color-ink: #292d29;
+  --color-terracotta: #c87558;
+  --color-clay: #9a4630;
+  --color-sage: #a9b9a1;
+  --color-sage-dark: #3e5339;
+  --color-mute: #85877f;
+  --color-honey: #c48a1d;
+  --color-honey-dark: #7a5410;
+  --color-olive: #7c8a3b;
+  --color-olive-dark: #525d1e;
+
+  --font-serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-sage) 55%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}

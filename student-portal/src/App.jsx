@@ -4,10 +4,12 @@ import {
   PublicOnlyRoute,
 } from './components/ProtectedRoute.jsx'
 import DashboardLayout from './layouts/DashboardLayout.jsx'
+import CreateConcernPage from './pages/CreateConcernPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
-import PhaseNoticePage from './pages/PhaseNoticePage.jsx'
+import MyRequestsPage from './pages/MyRequestsPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import RecommendationsPage from './pages/RecommendationsPage.jsx'
 
 export default function App() {
   return (
@@ -29,24 +31,12 @@ export default function App() {
         }
       >
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/requests/new" element={<CreateConcernPage />} />
         <Route
-          path="/requests/new"
-          element={
-            <PhaseNoticePage
-              title="Create Support Request"
-              description="The concern submission workflow and campus routing guide will be built in the next phase. Navigation and route protection are ready."
-            />
-          }
+          path="/requests/recommendations"
+          element={<RecommendationsPage />}
         />
-        <Route
-          path="/requests"
-          element={
-            <PhaseNoticePage
-              title="My Support Requests"
-              description="The dedicated request directory and full ticket timeline view will be expanded in the next phase. You can currently inspect recent requests from your Dashboard."
-            />
-          }
-        />
+        <Route path="/requests" element={<MyRequestsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
 

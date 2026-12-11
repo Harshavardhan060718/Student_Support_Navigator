@@ -6,7 +6,29 @@ import { PriorityBadge, StatusBadge } from './StatusBadge.jsx'
 
 const FILTER_OPTIONS = ['All', 'Pending', 'In Progress', 'Resolved']
 
-export default function RecentRequestsSection({ requests }) {
+function RequestsSkeleton() {
+  return (
+    <div className="divide-y divide-slate-400/10 px-6 py-2" aria-hidden="true">
+      {[1, 2, 3].map((row) => (
+        <div
+          key={row}
+          className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="space-y-2">
+            <div className="skeleton-shimmer h-3 w-32 rounded-full" />
+            <div className="skeleton-shimmer h-4 w-72 max-w-full rounded-md" />
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="skeleton-shimmer h-6 w-20 rounded-full" />
+            <div className="skeleton-shimmer h-4 w-20 rounded-md" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export default function RecentRequestsSection({ requests, isLoading = false }) {
   const [activeFilter, setActiveFilter] = useState('All')
   const [selectedRequest, setSelectedRequest] = useState(null)
 
@@ -16,29 +38,40 @@ export default function RecentRequestsSection({ requests }) {
       : requests.filter((req) => req.status === activeFilter)
 
   return (
-    <section className="rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-      <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <section className="glass-panel relative overflow-hidden rounded-2xl">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/40 to-transparent"
+      />
+
+      <div className="flex flex-col gap-4 border-b border-slate-400/15 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold tracking-tight text-white">
             Recent Support Requests
           </h2>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <p className="mt-0.5 text-sm text-slate-400">
             Track updates and department routing across your latest submissions.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-100/80 p-1">
+        <div
+          role="tablist"
+          aria-label="Filter recent requests by status"
+          className="glass-subtle flex flex-wrap items-center gap-1 rounded-xl p-1"
+        >
           {FILTER_OPTIONS.map((option) => {
             const active = activeFilter === option
             return (
               <button
                 key={option}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setActiveFilter(option)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
                   active
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-gradient-to-r from-indigo-500/35 to-cyan-500/25 text-white ring-1 ring-cyan-400/30 shadow-sm'
+                    : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
                 }`}
               >
                 {option}
@@ -48,15 +81,17 @@ export default function RecentRequestsSection({ requests }) {
         </div>
       </div>
 
-      {filteredRequests.length === 0 ? (
+      {isLoading ? (
+        <RequestsSkeleton />
+      ) : filteredRequests.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+          <div className="glass-subtle flex h-12 w-12 items-center justify-center rounded-full text-slate-400">
             <FolderKanban className="h-6 w-6" />
           </div>
-          <p className="mt-3 text-sm font-medium text-slate-900">
+          <p className="mt-3 text-sm font-medium text-white">
             No {activeFilter.toLowerCase()} requests found
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-400">
             Switch filters or submit a new support request.
           </p>
         </div>
@@ -66,7 +101,7 @@ export default function RecentRequestsSection({ requests }) {
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/60 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                <tr className="border-b border-slate-400/12 bg-white/[0.025] text-xs font-semibold tracking-wider text-slate-400 uppercase">
                   <th className="py-3.5 pr-4 pl-6">Request</th>
                   <th className="px-4 py-3.5">Department</th>
                   <th className="px-4 py-3.5">Priority</th>
@@ -75,41 +110,52 @@ export default function RecentRequestsSection({ requests }) {
                   <th className="py-3.5 pr-6 pl-4 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-400/10 text-sm">
                 {filteredRequests.map((req) => (
                   <tr
                     key={req.id}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Inspect request ${req.id}: ${req.title}`}
                     onClick={() => setSelectedRequest(req)}
-                    className="group cursor-pointer transition-colors hover:bg-slate-50/90"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        setSelectedRequest(req)
+                      }
+                    }}
+                    className="group cursor-pointer transition-colors duration-150 hover:bg-white/[0.045] focus-visible:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
                   >
                     <td className="py-4 pr-4 pl-6">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-indigo-600 tabular-nums">
+                        <span className="font-mono text-xs font-semibold text-cyan-300 tabular-nums">
                           {req.id}
                         </span>
-                        <span className="text-xs text-slate-400">·</span>
-                        <span className="text-xs font-medium text-slate-500">
+                        <span className="text-xs text-slate-500">·</span>
+                        <span className="text-xs font-medium text-slate-400">
                           {req.category}
                         </span>
                       </div>
-                      <p className="mt-1 font-medium text-slate-900 transition-colors group-hover:text-indigo-600">
+                      <p className="mt-1 font-medium text-slate-100 transition-colors group-hover:text-cyan-200">
                         {req.title}
                       </p>
                     </td>
-                    <td className="px-4 py-4 text-slate-600">{req.department}</td>
+                    <td className="px-4 py-4 text-slate-300">
+                      {req.department}
+                    </td>
                     <td className="px-4 py-4">
                       <PriorityBadge priority={req.priority} />
                     </td>
                     <td className="px-4 py-4">
                       <StatusBadge status={req.status} />
                     </td>
-                    <td className="px-4 py-4 text-slate-500 tabular-nums">
+                    <td className="px-4 py-4 text-slate-400 tabular-nums">
                       {req.updatedAt}
                     </td>
                     <td className="py-4 pr-6 pl-4 text-right">
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition-colors group-hover:text-indigo-600">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 transition-colors group-hover:text-cyan-300">
                         View
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </span>
                     </td>
                   </tr>
@@ -119,24 +165,24 @@ export default function RecentRequestsSection({ requests }) {
           </div>
 
           {/* Mobile cards */}
-          <div className="divide-y divide-slate-100 md:hidden">
+          <div className="divide-y divide-slate-400/12 md:hidden">
             {filteredRequests.map((req) => (
               <button
                 key={req.id}
                 type="button"
                 onClick={() => setSelectedRequest(req)}
-                className="w-full p-4 text-left transition-colors hover:bg-slate-50"
+                className="w-full p-4 text-left transition-colors hover:bg-white/[0.045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-indigo-600 tabular-nums">
+                  <span className="font-mono text-xs font-semibold text-cyan-300 tabular-nums">
                     {req.id}
                   </span>
                   <StatusBadge status={req.status} />
                 </div>
-                <p className="mt-2 text-sm font-semibold text-slate-900">
+                <p className="mt-2 text-sm font-semibold text-white">
                   {req.title}
                 </p>
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                   <span>{req.department}</span>
                   <span className="inline-flex items-center gap-1 tabular-nums">
                     <Calendar className="h-3.5 w-3.5" />
@@ -149,13 +195,13 @@ export default function RecentRequestsSection({ requests }) {
         </>
       )}
 
-      <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/40 px-6 py-3.5 text-xs text-slate-500">
+      <div className="flex items-center justify-between border-t border-slate-400/12 bg-white/[0.02] px-6 py-3.5 text-xs text-slate-400">
         <span>
           Showing {filteredRequests.length} of {requests.length} requests
         </span>
         <Link
           to="/requests"
-          className="font-semibold text-indigo-600 transition-colors hover:text-indigo-700"
+          className="font-semibold text-cyan-300 transition-colors hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-md px-1"
         >
           View all requests →
         </Link>

@@ -2,23 +2,23 @@ import { CheckCircle2, Clock, RefreshCw } from 'lucide-react'
 
 const STATUS_CONFIG = {
   Pending: {
-    classes: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+    classes: 'bg-amber-500/15 text-amber-300 ring-amber-400/30',
     icon: Clock,
   },
   'In Progress': {
-    classes: 'bg-sky-50 text-sky-700 ring-sky-600/20',
+    classes: 'bg-cyan-500/15 text-cyan-300 ring-cyan-400/30',
     icon: RefreshCw,
   },
   Resolved: {
-    classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+    classes: 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/30',
     icon: CheckCircle2,
   },
 }
 
 const PRIORITY_CONFIG = {
-  Normal: 'bg-slate-100 text-slate-600',
-  High: 'bg-orange-50 text-orange-700',
-  Urgent: 'bg-rose-50 text-rose-700',
+  Normal: 'bg-slate-400/12 text-slate-300 ring-slate-400/20',
+  High: 'bg-orange-500/15 text-orange-300 ring-orange-400/25',
+  Urgent: 'bg-rose-500/15 text-rose-300 ring-rose-400/30',
 }
 
 export function StatusBadge({ status }) {
@@ -40,7 +40,7 @@ export function PriorityBadge({ priority }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${classes}`}
+      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${classes}`}
     >
       {priority}
     </span>

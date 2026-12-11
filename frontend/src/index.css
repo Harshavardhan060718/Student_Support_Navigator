@@ -1,11 +1,7 @@
+
 @import "tailwindcss";
 
-/*
-  Staff Portal design tokens.
-  Palette: warm ivory / forest green / charcoal / terracotta / sage / muted grey.
-  The extra tones (clay, honey, olive and the "-dark" variants) are darker or
-  warmer companions used only for badge text so small type stays readable.
-*/
+/* Staff Portal design tokens */
 @theme {
   --color-ivory: #f5f1e8;
   --color-forest: #244b3c;
@@ -25,6 +21,20 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/* Dark theme overrides */
+html.dark {
+  color-scheme: dark;
+
+  --color-ivory: #141c18;
+  --color-forest: #315c46;
+  --color-forest-dark: #244b3c;
+  --color-ink: #e8eee8;
+  --color-sage: #829b7c;
+  --color-sage-dark: #a9b9a1;
+  --color-mute: #a4ada4;
+}
+
+/* Global styles */
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -39,7 +49,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-forest);
+    outline: 2px solid var(--color-sage);
     outline-offset: 2px;
   }
 
@@ -51,11 +61,26 @@
     html {
       scroll-behavior: auto;
     }
+
     *,
     *::before,
     *::after {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
     }
+  }
+}
+/* Dark mode surface overrides */
+@layer utilities {
+  html.dark .bg-white {
+    background-color: #202c25;
+  }
+
+  html.dark .hover\:bg-sage\/20:hover {
+    background-color: #34483a;
+  }
+
+  html.dark .border-ink\/10 {
+    border-color: #39463d;
   }
 }

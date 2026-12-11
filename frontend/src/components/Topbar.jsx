@@ -1,10 +1,10 @@
-import { Menu, Search } from "lucide-react";
+import { Menu, Search, Sun, Moon } from "lucide-react";
 import { useState } from "react";
 import { getInitials } from "../utils/format";
 import NotificationMenu from "./NotificationMenu";
 import { fieldClass } from "./formStyles";
 
-function Topbar({ title, subtitle, staff, onOpenMenu, onSearch, notificationRequests, onOpenRequest }) {
+function Topbar({ title, subtitle, staff, onOpenMenu, onSearch, notificationRequests, onOpenRequest, theme, onToggleTheme }) {
   const [searchText, setSearchText] = useState("");
 
   const handleSubmit = (event) => {
@@ -53,6 +53,17 @@ function Topbar({ title, subtitle, staff, onOpenMenu, onSearch, notificationRequ
 
         <NotificationMenu requests={notificationRequests} onOpenRequest={onOpenRequest} />
 
+        <button type="button" onClick={onToggleTheme}
+    aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+    title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+    className="rounded-lg border border-ink/10 bg-white p-2 text-ink transition-colors hover:bg-sage/20"
+>
+   {theme === "dark" ? (
+    <Sun className="h-5 w-5" />
+   ) : (
+      <Moon className="h-5 w-5" />
+  )}
+  </button>
         <div className="flex items-center gap-3">
           <span className="grid h-9 w-9 place-items-center rounded-full bg-forest text-sm font-semibold text-ivory">
             {getInitials(staff.name)}

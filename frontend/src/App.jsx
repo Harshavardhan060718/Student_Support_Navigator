@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import Toast from "./components/Toast";
 import Topbar from "./components/Topbar";
@@ -20,6 +20,18 @@ const BACK_LABELS = { overview: "overview", requests: "incoming requests", histo
 
 /** The signed-in application. Mounted only after login, so logging out resets the demo data. */
 function StaffApp({ staff, onLogout }) {
+  const [theme, setTheme] = useState(
+  () => localStorage.getItem("staff-dashboard-theme") || "light"
+);
+
+useEffect(() => {
+  document.documentElement.classList.toggle("dark", theme === "dark");
+  localStorage.setItem("staff-dashboard-theme", theme);
+}, [theme]);
+
+const toggleTheme = () => {
+  setTheme((current) => (current === "light" ? "dark" : "light"));
+};
   const { requests, stats, activityLog, acknowledgeRequest, assignDepartment, assignStaff, updateStatus } =
     useRequests();
 
@@ -106,6 +118,8 @@ function StaffApp({ staff, onLogout }) {
           onSearch={handleSearch}
           notificationRequests={unacknowledged}
           onOpenRequest={openRequest}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
